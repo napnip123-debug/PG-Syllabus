@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedPath — PG Entrance Syllabus Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep: #0c1117;
+      --bg-surface: #131a24;
+      --bg-card: #182030;
+      --bg-card-hover: #1d2840;
+      --border: #243047;
+      --border-active: #3b82f6;
+      --accent: #60a5fa;
+      --accent-warm: #f59e0b;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --accent-violet: #a78bfa;
+      --text-primary: #e8ecf2;
+      --text-secondary: #8b9bb4;
+      --text-muted: #5a6a82;
+      --sidebar-width: 300px;
+      --header-height: 72px;
+    }
+
+    html { font-size: 15px; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Layout */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 24px 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.6rem;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .logo-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-left: 52px;
+      margin-top: 2px;
+    }
+
+    .sidebar-section {
+      padding: 20px 16px;
+    }
+
+    .sidebar-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .exam-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .exam-btn:hover {
+      background: var(--bg-card);
+    }
+
+    .exam-btn.active {
+      background: var(--bg-card);
+      box-shadow: inset 0 0 0 1px var(--border-active);
+    }
+
+    .exam-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .exam-btn-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .exam-btn-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .exam-btn-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .exam-btn-chevron {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .sidebar-progress {
+      margin-top: auto;
+      padding: 20px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .progress-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .progress-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--bg-deep);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      border-radius: 3px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      min-height: 100vh;
+    }
+
+    .content-header {
+      padding: 28px 40px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .content-header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .content-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.8rem;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .content-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 20px;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 8px 16px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .stat-text {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .content-body {
+      padding: 32px 40px 60px;
+    }
+
+    /* Tab Navigation */
+    .tab-nav {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--text-secondary); }
+
+    .tab-btn.active {
+      color: var(--accent);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* Info Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .info-card:hover {
+      border-color: var(--border-active);
+      transform: translateY(-2px);
+    }
+
+    .info-card-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .info-card-value {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .info-card-note {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Subject Cards */
+    .subjects-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .subject-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .subject-card:hover {
+      border-color: #2d3f5e;
+    }
+
+    .subject-header {
+      display: flex;
+      align-items: center;
+      padding: 20px 24px;
+      cursor: pointer;
+      gap: 16px;
+      user-select: none;
+    }
+
+    .subject-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .subject-info {
+      flex: 1;
+    }
+
+    .subject-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .subject-meta {
+      display: flex;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    .subject-meta-item {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .subject-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .subject-progress-bar {
+      width: 80px;
+      height: 5px;
+      background: var(--bg-deep);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .subject-progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .subject-progress-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    .subject-toggle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      transition: transform 0.3s ease;
+      margin-left: 8px;
+    }
+
+    .subject-card.open .subject-toggle {
+      transform: rotate(180deg);
+    }
+
+    .subject-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .subject-card.open .subject-body {
+      max-height: 2000px;
+    }
+
+    .subject-topics {
+      padding: 0 24px 20px;
+      padding-left: 84px;
+    }
+
+    .topic-category {
+      margin-bottom: 16px;
+    }
+
+    .topic-category-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .topic-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .topic-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .topic-tag:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .topic-tag.completed {
+      background: rgba(52, 211, 153, 0.08);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .topic-check {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid currentColor;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .topic-tag.completed .topic-check {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #0c1117;
+    }
+
+    /* Overview Panel */
+    .overview-panel {
+      display: none;
+    }
+
+    .overview-panel.active {
+      display: block;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Exam Format Table */
+    .format-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 20px;
+      background: var(--bg-card);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .format-table th {
+      text-align: left;
+      padding: 14px 20px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .format-table td {
+      padding: 14px 20px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .format-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .format-table td:first-child {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Resources */
+    .resource-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .resource-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .resource-item:hover {
+      border-color: var(--border-active);
+    }
+
+    .resource-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .resource-info { flex: 1; }
+
+    .resource-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .resource-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .resource-tag {
+      font-size: 0.68rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Responsive */
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+      .content-header { padding: 20px 24px; }
+      .content-body { padding: 24px; }
+      .mobile-menu-btn { display: block; }
+      .header-stats { display: none; }
+      .subject-topics { padding-left: 24px; }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .subject-card {
+      animation: fadeInUp 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    .subject-card:nth-child(1) { animation-delay: 0s; }
+    .subject-card:nth-child(2) { animation-delay: 0.05s; }
+    .subject-card:nth-child(3) { animation-delay: 0.1s; }
+    .subject-card:nth-child(4) { animation-delay: 0.15s; }
+    .subject-card:nth-child(5) { animation-delay: 0.2s; }
+    .subject-card:nth-child(6) { animation-delay: 0.25s; }
+    .subject-card:nth-child(7) { animation-delay: 0.3s; }
+    .subject-card:nth-child(8) { animation-delay: 0.35s; }
+    .subject-card:nth-child(9) { animation-delay: 0.4s; }
+    .subject-card:nth-child(10) { animation-delay: 0.45s; }
+    .subject-card:nth-child(11) { animation-delay: 0.5s; }
+    .subject-card:nth-child(12) { animation-delay: 0.55s; }
+    .subject-card:nth-child(13) { animation-delay: 0.6s; }
+    .subject-card:nth-child(14) { animation-delay: 0.65s; }
+    .subject-card:nth-child(15) { animation-delay: 0.7s; }
+    .subject-card:nth-child(16) { animation-delay: 0.75s; }
+    .subject-card:nth-child(17) { animation-delay: 0.8s; }
+    .subject-card:nth-child(18) { animation-delay: 0.85s; }
+
+    .info-card {
+      animation: fadeInUp 0.4s ease forwards;
+      opacity: 0;
+    }
+    .info-card:nth-child(1) { animation-delay: 0s; }
+    .info-card:nth-child(2) { animation-delay: 0.06s; }
+    .info-card:nth-child(3) { animation-delay: 0.12s; }
+    .info-card:nth-child(4) { animation-delay: 0.18s; }
+    .info-card:nth-child(5) { animation-delay: 0.24s; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">⚕</div>
+          <span class="logo-text">MedPath</span>
+        </div>
+        <div class="logo-sub">PG Entrance Tracker</div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Examinations</div>
+
+        <button class="exam-btn active" data-exam="cee-pg" onclick="switchExam('cee-pg')">
+          <div class="exam-icon" style="background: rgba(96,165,250,0.12); color: var(--accent);">🇳🇵</div>
+          <div class="exam-btn-text">
+            <div class="exam-btn-name">CEE PG</div>
+            <div class="exam-btn-desc">Nepal Common Entrance</div>
+          </div>
+          <span class="exam-btn-chevron">›</span>
+        </button>
+
+        <button class="exam-btn" data-exam="usmle" onclick="switchExam('usmle')">
+          <div class="exam-icon" style="background: rgba(245,158,11,0.12); color: var(--accent-warm);">🇺🇸</div>
+          <div class="exam-btn-text">
+            <div class="exam-btn-name">USMLE</div>
+            <div class="exam-btn-desc">Step 1 & Step 2 CK</div>
+          </div>
+          <span class="exam-btn-chevron">›</span>
+        </button>
+
+        <button class="exam-btn" data-exam="plab" onclick="switchExam('plab')">
+          <div class="exam-icon" style="background: rgba(52,211,153,0.12); color: var(--accent-emerald);">🇬🇧</div>
+          <div class="exam-btn-text">
+            <div class="exam-btn-name">PLAB</div>
+            <div class="exam-btn-desc">UK GMC Registration</div>
+          </div>
+          <span class="exam-btn-chevron">›</span>
+        </button>
+
+        <button class="exam-btn" data-exam="amc" onclick="switchExam('amc')">
+          <div class="exam-icon" style="background: rgba(251,113,133,0.12); color: var(--accent-rose);">🇦🇺</div>
+          <div class="exam-btn-text">
+            <div class="exam-btn-name">AMC</div>
+            <div class="exam-btn-desc">Australian Medical Council</div>
+          </div>
+          <span class="exam-btn-chevron">›</span>
+        </button>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="progress-card">
+          <div class="progress-header">
+            <span class="progress-label">Overall Progress</span>
+            <span class="progress-value" id="overall-pct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="overall-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="content-header">
+        <div class="content-header-inner">
+          <div>
+            <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+            <h1 class="content-title" id="content-title">CEE PG — Nepal</h1>
+            <p class="content-subtitle" id="content-subtitle">Complete syllabus for Nepal Medical Council Common Entrance Examination for Postgraduate Studies</p>
+          </div>
+          <div class="header-stats">
+            <div class="stat-pill">
+              <div class="stat-dot" style="background: var(--accent-emerald);"></div>
+              <span class="stat-text">Completed</span>
+              <span class="stat-value" id="stat-completed">0</span>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-dot" style="background: var(--accent-warm);"></div>
+              <span class="stat-text">Remaining</span>
+              <span class="stat-value" id="stat-remaining">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-body">
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="switchTab('syllabus')">Syllabus</button>
+          <button class="tab-btn" onclick="switchTab('overview')">Exam Overview</button>
+          <button class="tab-btn" onclick="switchTab('resources')">Resources</button>
+        </div>
+
+        <!-- Syllabus Tab -->
+        <div class="tab-panel active" id="tab-syllabus">
+          <div class="info-grid" id="info-grid"></div>
+          <div class="subjects-grid" id="subjects-grid"></div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="tab-panel" id="tab-overview">
+          <div id="overview-content"></div>
+        </div>
+
+        <!-- Resources Tab -->
+        <div class="tab-panel" id="tab-resources">
+          <div class="resource-list" id="resources-list"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ─── DATA ─────────────────────────────────────────────────────────────
+    const examsData = {
+      'cee-pg': {
+        title: 'CEE PG — Nepal',
+        subtitle: 'Complete syllabus for Nepal Medical Council Common Entrance Examination for Postgraduate Studies',
+        info: [
+          { label: 'Total Questions', value: '200 MCQs', note: 'Single best answer' },
+          { label: 'Duration', value: '3 Hours', note: '180 minutes' },
+          { label: 'Negative Marking', value: 'Yes', note: '-0.25 per wrong answer' },
+          { label: 'Passing Score', value: '50th Percentile', note: 'Based on merit' },
+          { label: 'Exam Frequency', value: 'Annual', note: 'Once per year' }
+        ],
+        overview: `
+          <div class="info-grid">
+            <div class="info-card"><div class="info-card-label">Conducting Body</div><div class="info-card-value">Medical Education Commission (MEC), Nepal</div></div>
+            <div class="info-card"><div class="info-card-label">Eligibility</div><div class="info-card-value">MBBS from recognized university</div><div class="info-card-note">Must have completed internship</div></div>
+            <div class="info-card"><div class="info-card-label">Application</div><div class="info-card-value">Online via MEC portal</div><div class="info-card-note">Usually opens September–October</div></div>
+            <div class="info-card"><div class="info-card-label">Exam Mode</div><div class="info-card-value">Computer Based Test (CBT)</div></div>
+          </div>
+          <table class="format-table">
+            <tr><th>Subject Group</th><th>Approx. Questions</th><th>Weightage</th></tr>
+            <tr><td>Pre-Clinical (Anatomy, Physiology, Biochemistry)</td><td>~30</td><td>15%</td></tr>
+            <tr><td>Para-Clinical (Pathology, Pharmacology, Microbiology, Forensic Medicine)</td><td>~40</td><td>20%</td></tr>
+            <tr><td>Clinical (Medicine, Surgery, OBG, Pediatrics)</td><td>~90</td><td>45%</td></tr>
+            <tr><td>Community Medicine & Others</td><td>~40</td><td>20%</td></tr>
+          </table>
+        `,
+        subjects: [
+          { id: 'cee-anatomy', name: 'Anatomy', icon: '🦴', color: 'var(--accent)', weight: '5%', topics: {
+            'Gross Anatomy': ['Upper Limb', 'Lower Limb', 'Thorax', 'Abdomen', 'Pelvis & Perineum', 'Head & Neck', 'Neuroanatomy'],
+            'Histology': ['Epithelial Tissue', 'Connective Tissue', 'Muscle Tissue', 'Nervous Tissue', 'Cardiovascular Histology', 'Gastrointestinal Histology'],
+            'Embryology': ['Gametogenesis', 'Fertilization', 'Germ Layers', 'Placenta', 'Fetal Circulation', 'Congenital Anomalies'],
+            'Osteology & Surface Marking': ['Bones of Limbs', 'Vertebral Column', 'Skull', 'Surface Markings', 'Radiological Anatomy']
+          }},
+          { id: 'cee-physiology', name: 'Physiology', icon: '💓', color: 'var(--accent-warm)', weight: '5%', topics: {
+            'General Physiology': ['Homeostasis', 'Cell Physiology', 'Membrane Transport', 'Cell Signaling'],
+            'Nerve & Muscle': ['Resting Membrane Potential', 'Action Potential', 'Neuromuscular Junction', 'Muscle Contraction', 'Smooth Muscle'],
+            'Blood': ['Composition', 'RBC & Anemia', 'WBC & Immunity', 'Hemostasis', 'Blood Groups & Transfusion'],
+            'Cardiovascular': ['Cardiac Cycle', 'ECG', 'Cardiac Output', 'Blood Pressure Regulation', 'Coronary Circulation'],
+            'Respiratory': ['Mechanics of Breathing', 'Gas Exchange', 'Oxygen Transport', 'CO2 Transport', 'Regulation of Respiration'],
+            'Renal': ['GFR', 'Tubular Functions', 'Concentration & Dilution', 'Acid-Base Balance', 'Micturition'],
+            'Gastrointestinal': ['Motility', 'Secretion', 'Digestion & Absorption', 'Liver Functions'],
+            'Endocrine': ['Pituitary', 'Thyroid', 'Adrenal', 'Pancreas', 'Calcium Metabolism', 'Reproductive Hormones'],
+            'Nervous System': ['Sensory Systems', 'Motor Systems', 'Autonomic Nervous System', 'Higher Functions', 'Sleep & EEG'],
+            'Special Senses': ['Vision', 'Hearing & Equilibrium', 'Taste & Smell']
+          }},
+          { id: 'cee-biochemistry', name: 'Biochemistry', icon: '🧬', color: 'var(--accent-emerald)', weight: '5%', topics: {
+            'Biomolecules': ['Amino Acids', 'Proteins', 'Enzymes', 'Carbohydrates', 'Lipids', 'Nucleotides'],
+            'Metabolism': ['Glycolysis', 'TCA Cycle', 'Oxidative Phosphorylation', 'Gluconeogenesis', 'Glycogen Metabolism', 'Pentose Phosphate Pathway'],
+            'Lipid Metabolism': ['Fatty Acid Oxidation', 'Ketogenesis', 'Cholesterol Metabolism', 'Lipoproteins'],
+            'Amino Acid Metabolism': ['Transamination', 'Urea Cycle', 'One-Carbon Metabolism', 'Amino Acid Derivatives'],
+            'Nucleotide Metabolism': ['Purine Synthesis', 'Pyrimidine Synthesis', 'Degradation', 'Clinical Correlations'],
+            'Molecular Biology': ['DNA Replication', 'Transcription', 'Translation', 'Gene Regulation', 'Recombinant DNA'],
+            'Clinical Biochemistry': ['Liver Function Tests', 'Renal Function Tests', 'Lipid Profile', 'Thyroid Function Tests', 'Tumor Markers', 'Diabetes Mellitus']
+          }},
+          { id: 'cee-pathology', name: 'Pathology', icon: '🔬', color: 'var(--accent-rose)', weight: '7%', topics: {
+            'General Pathology': ['Cell Injury & Adaptation', 'Inflammation', 'Wound Healing', 'Thrombosis & Embolism', 'Infarction', 'Hemodynamic Disorders'],
+            'Neoplasia': ['Benign vs Malignant', 'Carcinogenesis', 'Tumor Grading & Staging', 'Metastasis', 'Paraneoplastic Syndromes'],
+            'Genetic Disorders': ['Chromosomal Abnormalities', 'Mendelian Disorders', 'Multifactorial Inheritance'],
+            'Immunopathology': ['Hypersensitivity', 'Autoimmunity', 'Immunodeficiency', 'Amyloidosis'],
+            'Infectious Pathology': ['Bacterial', 'Viral', 'Fungal', 'Parasitic', 'Granulomatous Diseases'],
+            'Hematopathology': ['Anemias', 'Leukemias', 'Lymphomas', 'Coagulation Disorders', 'Multiple Myeloma'],
+            'Systemic Pathology': ['Cardiovascular', 'Respiratory', 'Gastrointestinal', 'Hepatobiliary', 'Renal', 'Endocrine', 'CNS', 'Reproductive', 'Bone & Joint', 'Skin']
+          }},
+          { id: 'cee-pharmacology', name: 'Pharmacology', icon: '💊', color: 'var(--accent-violet)', weight: '7%', topics: {
+            'General Pharmacology': ['Pharmacokinetics', 'Pharmacodynamics', 'Drug Interactions', 'Adverse Drug Reactions', 'Clinical Trials'],
+            'Autonomic Pharmacology': ['Cholinergic Drugs', 'Anticholinergic', 'Adrenergic Drugs', 'Adrenergic Antagonists'],
+            'Cardiovascular Drugs': ['Antihypertensives', 'Antiarrhythmics', 'Anti-anginal', 'Heart Failure Drugs', 'Anticoagulants', 'Antiplatelet Agents', 'Statins'],
+            'Antimicrobials': ['Antibiotics', 'Antifungals', 'Antivirals', 'Antitubercular', 'Antimalarials', 'Antiamoebic'],
+            'CNS Drugs': ['Anxiolytics', 'Antidepressants', 'Antipsychotics', 'Antiepileptics', 'Anti-Parkinsonian', 'Opioids', 'Anesthetics'],
+            'Endocrine Pharmacology': ['Insulin & OHA', 'Thyroid Drugs', 'Corticosteroids', 'OCP & HRT'],
+            'Anti-inflammatory & Immunomodulators': ['NSAIDs', 'DMARDs', 'Immunosuppressants', 'Antihistamines'],
+            'GI Drugs': ['Antacids', 'PPIs', 'Antiemetics', 'Laxatives'],
+            'Chemotherapy': ['Alkylating Agents', 'Antimetabolites', 'Targeted Therapy', 'Immunotherapy'],
+            'Autacoids & Related Drugs': ['Histamine', 'Serotonin', 'Prostaglandins', 'Ergot Alkaloids', '5-HT Agonists']
+          }},
+          { id: 'cee-microbiology', name: 'Microbiology', icon: '🦠', color: '#22d3ee', weight: '5%', topics: {
+            'General Microbiology': ['Bacterial Morphology', 'Bacterial Genetics', 'Sterilization & Disinfection', 'Culture Media', 'Staining Techniques'],
+            'Bacteriology': ['Staphylococcus', 'Streptococcus', 'Enterobacteriaceae', 'Mycobacterium', 'Vibrio', 'Clostridium', 'Spirochetes', 'Mycoplasma', 'Chlamydia', 'Rickettsia'],
+            'Virology': ['DNA Viruses', 'RNA Viruses', 'HIV/AIDS', 'Hepatitis Viruses', 'HPV', 'Herpes Viruses', 'Emerging Viruses'],
+            'Mycology': ['Superficial Mycoses', 'Subcutaneous Mycoses', 'Systemic Mycoses', 'Opportunistic Mycoses'],
+            'Parasitology': ['Protozoa', 'Helminths', 'Malaria', 'Amoebiasis', 'Leishmaniasis', 'Filariasis'],
+            'Immunology': ['Innate Immunity', 'Adaptive Immunity', 'Antigens', 'Antibodies', 'Complement System', 'Hypersensitivity', 'Autoimmunity', 'Immunodeficiency'],
+            'Hospital Infection Control': ['Nosocomial Infections', 'Hand Hygiene', 'Isolation Protocols', 'Antimicrobial Stewardship']
+          }},
+          { id: 'cee-forensic', name: 'Forensic Medicine', icon: '⚖️', color: '#f472b6', weight: '5%', topics: {
+            'Forensic Pathology': ['Death', 'Medicolegal Autopsy', 'Postmortem Changes', 'Asphyxial Deaths', 'Drowning', 'Burns', 'Injuries', 'Firearm Injuries', 'Poisoning'],
+            'Toxicology': ['Corrosive Poisons', 'Metallic Poisons', 'Organic Poisons', 'Food Poisoning', 'Alcohol', 'Drug Abuse'],
+            'Forensic Psychiatry': ['Legal Insanity', 'Medical Negligence', 'Consent', 'Medical Jurisprudence'],
+            'Identification': ['Age Estimation', 'DNA Fingerprinting', 'Forensic Ballistics', 'Serology'],
+            'Medical Law & Ethics': ['Medical Termination of Pregnancy', 'Transplantation of Human Organs Act', 'Consumer Protection Act', 'Medical Negligence', 'Euthanasia', 'Professional Misconduct'],
+            'Inquests & Legal Procedures': ['Inquest', 'Court Procedures', 'Medical Certification of Death']
+          }},
+          { id: 'cee-community', name: 'Community Medicine', icon: '🏘️', color: '#a78bfa', weight: '7%', topics: {
+            'Epidemiology': ['Measures of Disease Frequency', 'Study Designs', 'Screening', 'Bias & Confounding', 'Causation'],
+            'Biostatistics': ['Measures of Central Tendency', 'Normal Distribution', 'Hypothesis Testing', 'Correlation & Regression', 'Sample Size'],
+            'Demography & Vital Statistics': ['Population Dynamics', 'Fertility Rates', 'Mortality Rates', 'Life Tables', 'Population Pyramid'],
+            'Preventive Medicine': ['Primary Prevention', 'Secondary Prevention', 'Tertiary Prevention', 'Health Promotion', 'Disease Prevention'],
+            'National Health Programs': ['RNTCP/NTEP', 'NVBDCP', 'NACP', 'NLEP', 'IDSP', 'NHM', 'RBSK', 'JSY', 'Ayushman Bharat', 'ICDS', 'National Immunization Schedule'],
+            'Nutrition': ['Nutritional Requirements', 'Protein Energy Malnutrition', 'Micronutrient Deficiencies', 'Food Safety', 'Breastfeeding'],
+            'Environment & Health': ['Water & Sanitation', 'Air Pollution', 'Occupational Health', 'Solid Waste Management', 'Healthcare Waste Management', 'Noise Pollution'],
+            'Health Education & Communication': ['Models of Health Education', 'Health Communication', 'IEC Materials', 'Social Mobilization'],
+            'Healthcare System': ['Primary Healthcare', 'Levels of Healthcare', 'Health Infrastructure', 'Universal Health Coverage']
+          }},
+          { id: 'cee-medicine', name: 'General Medicine', icon: '🩺', color: 'var(--accent)', weight: '12%', topics: {
+            'Cardiology': ['Hypertension', 'Heart Failure', 'Ischemic Heart Disease', 'Valvular Heart Disease', 'Infective Endocarditis', 'Cardiomyopathy', 'Arrhythmias'],
+            'Pulmonology': ['COPD', 'Asthma', 'Pneumonia', 'Tuberculosis', 'Lung Cancer', 'Pleural Effusion', 'Pneumothorax', 'ILD', 'Pulmonary Embolism'],
+            'Gastroenterology': ['Peptic Ulcer Disease', 'IBD', 'IBS', 'Celiac Disease', 'Hepatitis', 'Cirrhosis', 'HCC', 'Pancreatitis', 'Cholecystitis'],
+            'Nephrology': ['AKI', 'CKD', 'Glomerulonephritis', 'Nephrotic Syndrome', 'UTI', 'Renal Calculi', 'Electrolyte Imbalance'],
+            'Endocrinology': ['Diabetes Mellitus', 'Thyroid Disorders', 'Adrenal Disorders', 'Pituitary Disorders', 'PCOS', 'Metabolic Syndrome'],
+            'Rheumatology': ['Rheumatoid Arthritis', 'SLE', 'Gout', 'Osteoarthritis', 'Vasculitis', 'Scleroderma', 'Dermatomyositis'],
+            'Infectious Diseases': ['HIV/AIDS', 'Dengue', 'Malaria', 'Typhoid', 'Leptospirosis', 'COVID-19', 'Sepsis'],
+            'Hematology': ['Anemias', 'Leukemias', 'Lymphomas', 'Bleeding Disorders', 'DIC', 'Blood Transfusion'],
+            'Neurology': ['Stroke', 'Epilepsy', 'Multiple Sclerosis', 'Parkinson Disease', 'Guillain-Barré', 'Meningitis', 'Myasthenia Gravis'],
+            'Dermatology': ['Eczema', 'Psoriasis', 'Fungal Infections', 'Urticaria', 'Drug Eruptions', 'Vesiculobullous Disorders']
+          }},
+          { id: 'cee-surgery', name: 'General Surgery', icon: '🔪', color: 'var(--accent-warm)', weight: '10%', topics: {
+            'General Principles': ['Wound Healing', 'Surgical Infections', 'Fluid & Electrolyte Balance', 'Blood Transfusion', 'Shock', 'Nutrition in Surgery', 'Anesthesia'],
+            'Trauma': ['Primary Survey', 'Secondary Survey', 'Head Injury', 'Chest Trauma', 'Abdominal Trauma', 'Spinal Injury', 'Burns', 'Polytrauma'],
+            'Head & Neck': ['Thyroid Disorders', 'Salivary Gland Tumors', 'Oral Cancer', 'Laryngeal Cancer', 'Neck Masses'],
+            'Breast': ['Breast Lumps', 'Breast Cancer', 'Fibroadenoma', 'Mastitis', 'Gynecomastia'],
+            'Abdomen': ['Acute Abdomen', 'Appendicitis', 'Hernias', 'Intestinal Obstruction', 'Peritonitis', 'Peptic Ulcer Disease', 'Gastric Cancer', 'Colon Cancer'],
+            'Hepatobiliary': ['Cholelithiasis', 'Cholecystitis', 'Choledocholithiasis', 'Liver Abscess', 'Portal Hypertension', 'HCC', 'Pancreatitis', 'Pancreatic Cancer'],
+            'Vascular': ['Varicose Veins', 'DVT', 'Peripheral Arterial Disease', 'Aortic Aneurysm', 'Raynaud Disease'],
+            'Urology': ['Renal Calculi', 'BPH', 'Prostate Cancer', 'Testicular Tumors', 'Hydrocele', 'Phimosis', 'UTI', 'Urinary Retention', 'Incontinence'],
+            'Pediatric Surgery': ['Congenital Anomalies', 'Pyloric Stenosis', 'Intussusception', 'Undescended Testis'],
+            'Oncology': ['Principles of Cancer Treatment', 'Staging', 'Screening', 'Palliative Care']
+          }},
+          { id: 'cee-obg', name: 'OB/GYN', icon: '👶', color: 'var(--accent-rose)', weight: '8%', topics: {
+            'Obstetrics': ['Antenatal Care', 'Normal Labor', 'Abnormal Labor', 'Preeclampsia & Eclampsia', 'Antepartum Hemorrhage', 'Postpartum Hemorrhage', 'Ectopic Pregnancy', 'Multiple Gestation', 'Rh Incompatibility', 'IUGR', 'Gestational Diabetes', 'High-Risk Pregnancy', 'Placenta Previa', 'Abruptio Placentae', 'Infections in Pregnancy'],
+            'Gynecology': ['Menstrual Disorders', 'Dysmenorrhea', 'PCOS', 'Endometriosis', 'Fibroids', 'Ovarian Cysts & Tumors', 'Cervical Cancer', 'Endometrial Cancer', 'Ovarian Cancer', 'Cervical Screening (Pap Smear)', 'Vaginitis', 'PID', 'Uterine Prolapse', 'Infertility', 'Contraception', 'Menopause', 'Amenorrhea', 'Vulvar Disorders']
+          }},
+          { id: 'cee-pediatrics', name: 'Pediatrics', icon: '🧸', color: '#22d3ee', weight: '7%', topics: {
+            'Neonatology': ['Neonatal Resuscitation', 'Birth Asphyxia', 'RDS', 'Neonatal Jaundice', 'Neonatal Sepsis', 'Prematurity', 'LBW', 'Birth Injuries'],
+            'Growth & Development': ['Milestones', 'Growth Charts', 'Nutrition Assessment', 'Developmental Assessment'],
+            'Nutrition': ['Breastfeeding', 'Complementary Feeding', 'Protein Energy Malnutrition', 'Micronutrient Deficiencies (Vitamin A, D, Iron)', 'Rickets', 'Scurvy'],
+            'Infectious Diseases': ['Measles', 'Mumps', 'Rubella', 'Chickenpox', 'Diphtheria', 'Pertussis', 'Tetanus', 'Polio', 'Rotavirus', 'Meningitis', 'Typhoid', 'Malaria', 'Dengue', 'TB in Children'],
+            'Immunization': ['National Immunization Schedule', 'Expanded Programme on Immunization (EPI)', 'Contraindications', 'Adverse Events', 'Cold Chain'],
+            'Respiratory': ['ARI', 'Pneumonia', 'Bronchiolitis', 'Asthma', 'Foreign Body Aspiration'],
+            'Gastroenterology': ['Acute Diarrhea', 'ORS', 'Chronic Diarrhea', 'Celiac Disease', 'Intussusception', 'Hirschsprung Disease'],
+            'Cardiology': ['Congenital Heart Diseases', 'Acyanotic vs Cyanotic CHD', 'Rheumatic Heart Disease', 'Infective Endocarditis'],
+            'Nephrology': ['Nephrotic Syndrome', 'Nephritic Syndrome', 'UTI in Children', 'AKI'],
+            'Hematology': ['Anemias in Children', 'Thalassemia', 'Hemophilia', 'ITP', 'Leukemias'],
+            'Neurology': ['Febrile Seizures', 'Epilepsy', 'Cerebral Palsy', 'Neural Tube Defects', 'Hydrocephalus', 'Down Syndrome'],
+            'Endocrinology': ['Congenital Hypothyroidism', 'Growth Hormone Deficiency', 'Precocious Puberty', 'Diabetes Mellitus Type 1']
+          }},
+          { id: 'cee-ortho', name: 'Orthopedics', icon: '🦿', color: 'var(--accent-emerald)', weight: '4%', topics: {
+            'Fractures': ['Classification', 'Healing', 'Complications', 'Management Principles', 'Compartment Syndrome'],
+            'Upper Limb': ['Clavicle Fracture', 'Shoulder Dislocation', 'Colles Fracture', 'Scaphoid Fracture', 'Monteggia & Galeazzi', 'Elbow Fractures'],
+            'Lower Limb': ['Hip Fracture', 'Femoral Fractures', 'Tibial Fractures', 'Ankle Fractures', 'ACL/PCL Injury', 'Meniscal Injury'],
+            'Spine': ['Cervical Spine Injuries', 'Thoracolumbar Fractures', 'Disc Herniation', 'Spinal Stenosis', 'Scoliosis'],
+            'Infections': ['Osteomyelitis', 'Septic Arthritis', 'TB of Spine (Pott Disease)', 'TB of Hip & Knee'],
+            'Tumors': ['Benign Bone Tumors', 'Osteosarcoma', 'Ewing Sarcoma', 'Metastatic Bone Disease'],
+            'Pediatric Orthopedics': ['DDH', 'Perthes Disease', 'SCFE', 'CTEV (Clubfoot)', 'Erb Palsy', 'Birth Injuries'],
+            'Arthritis': ['Osteoarthritis', 'Rheumatoid Arthritis', 'Gout', 'Ankylosing Spondylitis'],
+            'Amputations & Prosthetics': ['Levels of Amputation', 'Indications', 'Phantom Limb']
+          }},
+          { id: 'cee-ent', name: 'ENT (Otorhinolaryngology)', icon: '👂', color: 'var(--accent-violet)', weight: '4%', topics: {
+            'Ear': ['Otitis Media', 'Otitis Externa', 'CSOM', 'Cholesteatoma', 'Meniere Disease', 'Otosclerosis', 'Acoustic Neuroma', 'Hearing Loss', 'Audiometry', 'Tinnitus', 'Cerumen Impaction'],
+            'Nose & Paranasal Sinuses': ['Rhinitis', 'Sinusitis', 'Nasal Polyps', 'Epistaxis', 'Nasal Fractures', 'Allergic Rhinitis', 'Nasopharyngeal Carcinoma', 'CSF Rhinorrhea', 'Deviated Nasal Septum'],
+            'Throat & Larynx': ['Tonsillitis', 'Adenoid Hypertrophy', 'Pharyngitis', 'Laryngitis', 'Vocal Cord Palsy', 'Laryngeal Cancer', 'Foreign Body Airway', 'Tracheostomy'],
+            'Head & Neck': ['Thyroglossal Cyst', 'Branchial Cyst', 'Parotid Tumors', 'Thyroid Nodules', 'Neck Dissection'],
+            'Audiology & Vestibular': ['Pure Tone Audiometry', 'Impedance Audiometry', 'ABR', 'Vertigo', 'BPPV']
+          }},
+          { id: 'cee-ophthal', name: 'Ophthalmology', icon: '👁️', color: 'var(--accent-warm)', weight: '4%', topics: {
+            'Basic Sciences': ['Anatomy of Eye', 'Physiology of Vision', 'Optics', 'Refractive Errors'],
+            'Cornea': ['Corneal Ulcer', 'Keratitis', 'Corneal Dystrophy', 'Keratoconus', 'Corneal Transplantation'],
+            'Lens': ['Cataract (Types, Surgery)', 'Lens Dislocation', 'Pseudophakia'],
+            'Glaucoma': ['Primary Open Angle Glaucoma', 'Angle Closure Glaucoma', 'Congenital Glaucoma', 'Medical & Surgical Management'],
+            'Retina': ['Diabetic Retinopathy', 'Hypertensive Retinopathy', 'Retinal Detachment', 'Macular Degeneration', 'Retinoblastoma', 'Retinopathy of Prematurity'],
+            'Uveitis': ['Anterior Uveitis', 'Posterior Uveitis', 'Panuveitis', 'Sympathetic Ophthalmia'],
+            'Neuro-ophthalmology': ['Optic Neuritis', 'Papilledema', 'Visual Pathway Lesions', 'Pupil Abnormalities'],
+            'Orbit & Oculoplasty': ['Orbital Cellulitis', 'Thyroid Eye Disease', 'Ptosis', 'Entropion & Ectropion', 'Dacryocystitis'],
+            'Pediatric Ophthalmology': ['Strabismus', 'Amblyopia', 'Congenital Cataract', 'Retinoblastoma'],
+            'Ocular Emergencies': ['Chemical Burns', 'Hyphema', 'Acute Angle Closure Glaucoma', 'Open Globe Injury']
+          }},
+          { id: 'cee-radiology', name: 'Radiology & Imaging', icon: '📡', color: '#94a3b8', weight: '3%', topics: {
+            'X-ray': ['Chest X-ray Interpretation', 'Abdominal X-ray', 'Skeletal X-ray', 'Contrast Studies'],
+            'Ultrasound': ['Abdominal USG', 'Obstetric USG', 'Doppler Studies', 'Echocardiography'],
+            'CT Scan': ['Head CT', 'Chest CT', 'Abdominal CT', 'CT Angiography'],
+            'MRI': ['Brain MRI', 'Spine MRI', 'Musculoskeletal MRI', 'MRCP', 'Functional MRI'],
+            'Nuclear Medicine': ['PET Scan', 'Thyroid Scan', 'Bone Scan', 'Radioiodine Therapy'],
+            'Interventional Radiology': ['Angiography', 'Stenting', 'Drainage Procedures', 'Embolization'],
+            'Radiation Safety': ['ALARA Principle', 'Radiation Protection', 'Radiation Units', 'Contrast Reactions']
+          }},
+          { id: 'cee-derma', name: 'Dermatology', icon: '🧴', color: '#fb923c', weight: '2%', topics: {
+            'Infections': ['Bacterial (Impetigo, Cellulitis, Leprosy)', 'Viral (Warts, Herpes, Molluscum)', 'Fungal (Dermatophytosis, Candidiasis)', 'Parasitic (Scabies, Pediculosis)'],
+            'Inflammatory': ['Eczema/Atopic Dermatitis', 'Psoriasis', 'Lichen Planus', 'Seborrheic Dermatitis', 'Rosacea'],
+            'Hypersensitivity': ['Urticaria', 'Drug Eruptions', 'Contact Dermatitis', 'Stevens-Johnson Syndrome'],
+            'Vesiculobullous': ['Pemphigus', 'Bullous Pemphigoid', 'Dermatitis Herpetiformis'],
+            'Autoimmune': ['Lupus', 'Scleroderma', 'Dermatomyositis', 'Vitiligo'],
+            'Tumors': ['Basal Cell Carcinoma', 'Squamous Cell Carcinoma', 'Melanoma', 'Kaposi Sarcoma'],
+            'Pigmentary Disorders': ['Vitiligo', 'Melasma', 'Post-inflammatory Hyperpigmentation'],
+            'Hair & Nail': ['Alopecia', 'Androgenetic Alopecia', 'Nail Disorders', 'Onychomycosis']
+          }},
+          { id: 'cee-psych', name: 'Psychiatry', icon: '🧠', color: '#e879f9', weight: '2%', topics: {
+            'Mood Disorders': ['Major Depressive Disorder', 'Bipolar Disorder', 'Dysthymia', 'Mania', 'Suicide Risk Assessment'],
+            'Anxiety Disorders': ['Generalized Anxiety', 'Panic Disorder', 'Phobias', 'Social Anxiety', 'OCD', 'PTSD'],
+            'Psychotic Disorders': ['Schizophrenia', 'Brief Psychotic Disorder', 'Delusional Disorder', 'Schizoaffective Disorder'],
+            'Substance Use': ['Alcohol Use Disorder', 'Opioid Dependence', 'Cannabis Use', 'Tobacco Dependence', 'Withdrawal Syndromes', 'Delirium Tremens'],
+            'Personality Disorders': ['Cluster A, B, C', 'Borderline PD', 'Antisocial PD', 'Narcissistic PD'],
+            'Eating Disorders': ['Anorexia Nervosa', 'Bulimia Nervosa'],
+            'Child & Adolescent': ['ADHD', 'Autism Spectrum', 'Intellectual Disability', 'Conduct Disorder', 'Learning Disabilities'],
+            'Organic Disorders': ['Delirium', 'Dementia', 'Wernicke-Korsakoff Syndrome'],
+            'Treatments': ['Antidepressants', 'Antipsychotics', 'Mood Stabilizers', 'Benzodiazepines', 'ECT', 'Psychotherapy Types']
+          }}
+        ],
+        resources: [
+          { name: 'Manipal Manual of Surgery', desc: 'Standard surgery reference for Nepal MBBS graduates', icon: '📖', color: 'var(--accent)', tag: 'Surgery' },
+          { name: 'Davidson\'s Principles of Medicine', desc: 'Comprehensive medicine textbook', icon: '📖', color: 'var(--accent-warm)', tag: 'Medicine' },
+          { name: 'Park\'s Textbook of Preventive Medicine', desc: 'Essential for Community Medicine', icon: '📖', color: 'var(--accent-emerald)', tag: 'Community' },
+          { name: 'Review of CEE PG (Various Publishers)', desc: 'MCQ-focused review books', icon: '📝', color: 'var(--accent-rose)', tag: 'Review' },
+          { name: 'Marrow / Prepladder', desc: 'Online platforms with video lectures and QBank', icon: '💻', color: 'var(--accent-violet)', tag: 'Online' },
+          { name: 'First Aid for USMLE Step 1', desc: 'Also useful for CEE PG core concepts', icon: '📕', color: '#22d3ee', tag: 'Reference' }
+        ]
+      },
+
+      'usmle': {
+        title: 'USMLE — United States',
+        subtitle: 'United States Medical Licensing Examination — Step 1 & Step 2 Clinical Knowledge preparation syllabus',
+        info: [
+          { label: 'Step 1 Format', value: '280 MCQs', note: '1 day, 8 hours' },
+          { label: 'Step 2 CK Format', value: '318 MCQs', note: '1 day, 9 hours' },
+          { label: 'Scoring', value: 'Pass/Fail (Step 1)', note: 'Numeric for Step 2 CK' },
+          { label: 'Pass Rate (IMG)', value: '~72%', note: 'International Medical Graduates' },
+          { label: 'Attempt Limit', value: '4 per Step', note: 'Lifetime limit' }
+        ],
+        overview: `
+          <div class="info-grid">
+            <div class="info-card"><div class="info-card-label">Step 1</div><div class="info-card-value">Basic Sciences</div><div class="info-card-note">Pass/Fail since Jan 2022</div></div>
+            <div class="info-card"><div class="info-card-label">Step 2 CK</div><div class="info-card-value">Clinical Knowledge</div><div class="info-card-note">Scored, critical for residency</div></div>
+            <div class="info-card"><div class="info-card-label">Eligibility</div><div class="info-card-value">Enrolled in / graduated from LCME or ECFMG-eligible school</div></div>
+            <div class="info-card"><div class="info-card-label">Registration</div><div class="info-card-value">Via ECFMG (for IMGs)</div><div class="info-card-note">ecfmg.org</div></div>
+          </div>
+          <table class="format-table">
+            <tr><th>Step 1 Subject</th><th>Approximate Weightage</th></tr>
+            <tr><td>Pathology</td><td>25–30%</td></tr>
+            <tr><td>Pharmacology</td><td>15–20%</td></tr>
+            <tr><td>Physiology</td><td>12–15%</td></tr>
+            <tr><td>Biochemistry & Nutrition</td><td>10–15%</td></tr>
+            <tr><td>Microbiology & Immunology</td><td>10–15%</td></tr>
+            <tr><td>Anatomy, Embryology & Histology</td><td>8–12%</td></tr>
+            <tr><td>Behavioral Sciences & Biostatistics</td><td>8–12%</td></tr>
+            <tr><td>Genetics & Cell Biology</td><td>5–10%</td></tr>
+          </table>
+          <table class="format-table" style="margin-top: 24px;">
+            <tr><th>Step 2 CK Subject</th><th>Approximate Weightage</th></tr>
+            <tr><td>Internal Medicine</td><td>25–30%</td></tr>
+            <tr><td>Surgery</td><td>20–25%</td></tr>
+            <tr><td>Pediatrics</td><td>12–15%</td></tr>
+            <tr><td>OB/GYN</td><td>10–12%</td></tr>
+            <tr><td>Psychiatry</td><td>8–10%</td></tr>
+            <tr><td>Family Medicine / Preventive Medicine</td><td>5–10%</td></tr>
+          </table>
+        `,
+        subjects: [
+          { id: 'usmle-step1', name: 'Step 1 — Basic Sciences', icon: '📚', color: 'var(--accent-warm)', weight: 'Foundation', topics: {
+            'Anatomy': ['Gross Anatomy (All Regions)', 'Neuroanatomy', 'Embryology', 'Histology', 'Radiological Anatomy'],
+            'Physiology': ['Cardiovascular', 'Respiratory', 'Renal', 'GI', 'Endocrine', 'Neurophysiology', 'Reproductive'],
+            'Biochemistry': ['Molecular Biology', 'Metabolism', 'Genetics', 'Nutrition', 'Vitamins & Minerals'],
+            'Pathology': ['General Pathology', 'Systemic Pathology', 'Neoplasia', 'Genetic Disorders', 'Inflammation'],
+            'Pharmacology': ['Autonomic Drugs', 'Cardiovascular', 'CNS', 'Antimicrobials', 'Anti-inflammatory', 'Endocrine Drugs'],
+            'Microbiology': ['Bacteriology', 'Virology', 'Mycology', 'Parasitology', 'Immunology'],
+            'Behavioral Sciences': ['Psychiatry', 'Medical Ethics', 'Patient Safety', 'Communication', 'Biostatistics & Epidemiology', 'Healthcare Systems']
+          }},
+          { id: 'usmle-step2', name: 'Step 2 CK — Clinical Knowledge', icon: '🏥', color: 'var(--accent)', weight: 'Clinical', topics: {
+            'Internal Medicine': ['Cardiology', 'Pulmonology', 'Gastroenterology', 'Nephrology', 'Endocrinology', 'Hematology/Oncology', 'Infectious Disease', 'Rheumatology', 'Neurology', 'Dermatology'],
+            'Surgery': ['General Surgery', 'Trauma & Emergency', 'Pre-op & Post-op Care', 'Vascular Surgery', 'Transplant', 'Surgical Oncology', 'Minimally Invasive Surgery'],
+            'Pediatrics': ['Neonatal Medicine', 'Growth & Development', 'Infections', 'Congenital Disorders', 'Pediatric Emergencies', 'Adolescent Medicine'],
+            'OB/GYN': ['Antenatal Care', 'Labor & Delivery', 'High-Risk Pregnancy', 'Gynecologic Disorders', 'Contraception', 'Infertility', 'Gynecologic Oncology'],
+            'Psychiatry': ['Mood Disorders', 'Anxiety Disorders', 'Psychotic Disorders', 'Substance Use', 'Personality Disorders', 'Emergency Psychiatry', 'Psychopharmacology'],
+            'Preventive Medicine': ['Screening Guidelines', 'Immunization Schedules', 'Health Maintenance', 'Biostatistics', 'Evidence-Based Medicine', 'Quality Improvement'],
+            'Emergency Medicine': ['ACLS', 'ATLS', 'Acute Presentations', 'Toxicology', 'Environmental Emergencies']
+          }},
+          { id: 'usmle-resources', name: 'High-Yield Resources', icon: '⭐', color: 'var(--accent-emerald)', weight: 'Strategy', topics: {
+            'Core Resources': ['First Aid for USMLE Step 1', 'UWorld QBank', 'Pathoma (Pathology)', 'Sketchy Medical (Micro & Pharm)', 'B&B Videos'],
+            'Step 2 CK Resources': ['UWorld Step 2 CK', 'First Aid for Step 2 CK', 'OnlineMedEd', 'Amboss', 'Divine Intervention Podcasts'],
+            'Practice & Assessment': ['NBME Practice Exams', 'USMLE Self-Assessments', 'Free 120 Questions', 'Amboss Assessment'],
+            'Timeline Planning': ['6-Month Study Plan', 'Dedicated Study Period', 'Last-Minute Review Strategy']
+          }}
+        ],
+        resources: [
+          { name: 'First Aid for the USMLE Step 1', desc: 'The Bible of USMLE preparation — essential for Step 1', icon: '📕', color: 'var(--accent)', tag: 'Step 1' },
+          { name: 'UWorld QBank', desc: 'Gold standard question bank for Step 1 & Step 2 CK', icon: '💻', color: 'var(--accent-warm)', tag: 'Both' },
+          { name: 'Pathoma', desc: 'Dr. Husain Sattar\'s pathology video series', icon: '🎬', color: 'var(--accent-rose)', tag: 'Pathology' },
+          { name: 'Sketchy Medical', desc: 'Visual mnemonics for Microbiology & Pharmacology', icon: '🎨', color: 'var(--accent-violet)', tag: 'Micro/Pharm' },
+          { name: 'Boards & Beyond', desc: 'Comprehensive video lectures aligned with First Aid', icon: '🎬', color: 'var(--accent-emerald)', tag: 'Lectures' },
+          { name: 'Amboss', desc: 'Knowledge library + QBank + study planner', icon: '💻', color: '#22d3ee', tag: 'Both' },
+          { name: 'OnlineMedEd', desc: 'Clinical video lectures for Step 2 CK', icon: '🎬', color: '#fb923c', tag: 'Step 2' },
+          { name: 'NBME Self-Assessments', desc: 'Predictive practice exams', icon: '📊', color: '#94a3b8', tag: 'Practice' }
+        ]
+      },
+
+      'plab': {
+        title: 'PLAB — United Kingdom',
+        subtitle: 'Professional and Linguistic Assessments Board — GMC registration for international medical graduates',
+        info: [
+          { label: 'PLAB 1 Format', value: '180 MCQs', note: '3 hours, single best answer' },
+          { label: 'PLAB 2 Format', value: '16 OSCE Stations', note: 'Clinical scenarios' },
+          { label: 'Pass Mark (PLAB 1)', value: '~63%', note: 'Varies by sitting' },
+          { label: 'Pass Mark (PLAB 2)', value: 'Variable', note: 'Set per exam cycle' },
+          { label: 'Attempts', value: '4 for PLAB 1', note: 'Unlimited for PLAB 2' }
+        ],
+        overview: `
+          <div class="info-grid">
+            <div class="info-card"><div class="info-card-label">Conducting Body</div><div class="info-card-value">General Medical Council (GMC), UK</div></div>
+            <div class="info-card"><div class="info-card-label">Eligibility</div><div class="info-card-value">Acceptable medical qualification + IELTS/OET</div><div class="info-card-note">IELTS Academic: 7.5 overall, min 7.0 each</div></div>
+            <div class="info-card"><div class="info-card-label">PLAB 1 Location</div><div class="info-card-value">Available in multiple countries</div><div class="info-card-note">Including India, Nepal, UK</div></div>
+            <div class="info-card"><div class="info-card-label">PLAB 2 Location</div><div class="info-card-value">Manchester, UK only</div><div class="info-card-note">GMC Assessment Centre</div></div>
+          </div>
+          <table class="format-table">
+            <tr><th>PLAB 1 Subject Area</th><th>Approximate Weightage</th></tr>
+            <tr><td>Common/Important Clinical Conditions</td><td>~50%</td></tr>
+            <tr><td>Emergency Medicine & Critical Care</td><td>~15%</td></tr>
+            <tr><td>Management & Ethics</td><td>~15%</td></tr>
+            <tr><td>Clinical Sciences (Basic)</td><td>~10%</td></tr>
+            <tr><td>Population Health & Statistics</td><td>~10%</td></tr>
+          </table>
+          <table class="format-table" style="margin-top: 24px;">
+            <tr><th>PLAB 2 OSCE Stations</th><th>Details</th></tr>
+            <tr><td>History Taking</td><td>Structured clinical history</td></tr>
+            <tr><td>Physical Examination</td><td>System-based examination skills</td></tr>
+            <tr><td>Communication & Ethics</td><td>Patient communication, consent, breaking bad news</td></tr>
+            <tr><td>Clinical Management</td><td>Investigation & management planning</td></tr>
+            <tr><td>Practical Skills</td><td>Procedures, interpretation of results</td></tr>
+          </table>
+        `,
+        subjects: [
+          { id: 'plab-clinical', name: 'Clinical Sciences', icon: '🏥', color: 'var(--accent-emerald)', weight: '50%', topics: {
+            'Cardiology': ['Chest Pain Assessment', 'Heart Failure', 'ACS Management', 'Valvular Heart Disease', 'Arrhythmias', 'Hypertension', 'Infective Endocarditis'],
+            'Respiratory': ['Asthma', 'COPD', 'Pneumonia', 'Pulmonary Embolism', 'Lung Cancer', 'Pleural Effusion', 'Pneumothorax', 'TB Screening'],
+            'Gastroenterology': ['Dyspepsia & Peptic Ulcer', 'IBD', 'IBS', 'Liver Disease', 'GI Bleeding', 'Coeliac Disease', 'Colorectal Cancer Screening'],
+            'Endocrinology': ['Diabetes (Type 1 & 2)', 'Thyroid Disorders', 'Adrenal Disorders', 'PCOS', 'Pituitary Disorders', 'Metabolic Bone Disease'],
+            'Nephrology': ['CKD Staging', 'AKI', 'Electrolyte Disorders', 'UTI', 'Renal Replacement Therapy', 'Hypertension & Renal Disease'],
+            'Neurology': ['Stroke', 'Epilepsy', 'Headache/Migraine', 'MS', 'Parkinson Disease', 'Peripheral Neuropathy', 'Head Injury'],
+            'Rheumatology': ['Rheumatoid Arthritis', 'Osteoarthritis', 'Gout', 'SLE', 'Polymyalgia Rheumatica', 'Fibromyalgia'],
+            'Dermatology': ['Eczema', 'Psoriasis', 'Skin Cancer Screening', 'Fungal Infections', 'Urticaria', 'Drug Reactions'],
+            'Hematology': ['Anemia Investigation', 'DVT/PE', 'Bleeding Disorders', 'Blood Transfusion', 'Anticoagulation', 'Lymphoma & Leukemia'],
+            'Infectious Diseases': ['HIV/AIDS', 'Hepatitis B & C', 'Sepsis', 'Meningitis', 'TB', 'Travel Medicine', 'COVID-19', 'Antimicrobial Stewardship']
+          }},
+          { id: 'plab-surgical', name: 'Surgical & Emergency', icon: '🚑', color: 'var(--accent-rose)', weight: '20%', topics: {
+            'Acute Surgical': ['Acute Abdomen', 'Appendicitis', 'Cholecystitis', 'Bowel Obstruction', 'Perforation', 'Mesenteric Ischemia'],
+            'Trauma': ['Primary Survey (ABCDE)', 'Major Trauma', 'Head Injury', 'Chest Trauma', 'Abdominal Trauma', 'Fractures'],
+            'Emergency Medicine': ['Cardiac Arrest (ALS)', 'Anaphylaxis', 'Acute Stroke', 'Status Epilepticus', 'DKA/HHS', 'Acute Asthma', 'Self-Poisoning', 'Acute Psychosis'],
+            'Urology': ['Renal Colic', 'Urinary Retention', 'Testicular Torsion', 'BPH', 'Haematuria'],
+            'Orthopedics': ['Common Fractures', 'Septic Arthritis', 'Compartment Syndrome', 'Back Pain Assessment'],
+            'ENT & Ophthalmology': ['Epistaxis', 'Foreign Body', 'Peritonsillar Abscess', 'Acute Red Eye', 'Sudden Vision Loss', 'Facial Palsy'],
+            'General Surgery': ['Hernia Assessment', 'Breast Lumps', 'Varicose Veins', 'Wound Management', 'Surgical Site Infections']
+          }},
+          { id: 'plab-ethics', name: 'Ethics, Law & Management', icon: '⚖️', color: 'var(--accent-violet)', weight: '15%', topics: {
+            'Medical Ethics': ['Consent (Capacity & Competence)', 'Confidentiality', 'Mental Capacity Act', 'Best Interest Decisions', 'Advance Directives', 'DNAR'],
+            'GMC Guidance': ['Good Medical Practice', 'Duty of Candour', 'Raising Concerns', 'Maintaining Boundaries', 'Social Media Use'],
+            'Safeguarding': ['Child Safeguarding', 'Adult Safeguarding', 'Domestic Violence', 'Forced Marriage', 'FGM', 'Modern Slavery'],
+            'Mental Health Law': ['Mental Health Act 1983', 'Sectioning', 'Community Treatment Orders', 'Mental Capacity Act 2005'],
+            'Death Certification': ['Death Certification', 'Coroner Referral', 'Organ Donation', 'Cremation Forms'],
+            'Clinical Governance': ['NICE Guidelines', 'Clinical Audit', 'Incident Reporting', 'Complaints Management', 'Medical Error', 'Patient Safety']
+          }},
+          { id: 'plab-population', name: 'Population Health & General Practice', icon: '🏘️', color: '#22d3ee', weight: '15%', topics: {
+            'Screening': ['NHS Screening Programs', 'Cervical Screening', 'Breast Screening', 'Bowel Cancer Screening', 'AAA Screening', 'Diabetic Retinopathy Screening'],
+            'Immunization': ['UK Immunization Schedule', 'Travel Vaccinations', 'Occupational Health Vaccines', 'Contraindications'],
+            'Public Health': ['Epidemiology', 'Biostatistics', 'Health Inequalities', 'Social Determinants of Health', 'Public Health England'],
+            'General Practice': ['Chronic Disease Management', 'Health Promotion', 'Palliative Care', 'End of Life Care', 'Sick Notes & Fit to Work'],
+            'Obstetrics & Gynecology': ['Antenatal Care (UK Model)', 'Labor & Delivery', 'Postnatal Care', 'Contraception', 'Menopause', 'Cervical Pathology', 'Early Pregnancy Complications'],
+            'Pediatrics': ['Childhood Illnesses', 'Developmental Assessment', 'Immunization', 'Safeguarding Children', 'Failure to Thrive', 'Neonatal Jaundice'],
+            'Psychiatry': ['Depression', 'Anxiety', 'Psychosis', 'Self-Harm', 'Eating Disorders', 'Personality Disorders', 'Dementia', 'Alcohol & Substance Misuse']
+          }}
+        ],
+        resources: [
+          { name: 'Passmedicine / Quesmed', desc: 'Popular UK-focused MCQ banks for PLAB 1', icon: '💻', color: 'var(--accent-emerald)', tag: 'PLAB 1' },
+          { name: 'PLAB 2 Academy / Samson PLAB 2', desc: 'OSCE practice courses in Manchester', icon: '🎓', color: 'var(--accent)', tag: 'PLAB 2' },
+          { name: 'Oxford Handbook of Clinical Medicine', desc: 'Essential UK clinical reference', icon: '📖', color: 'var(--accent-warm)', tag: 'Reference' },
+          { name: 'NICE CKS Guidelines', desc: 'UK clinical guidelines for evidence-based practice', icon: '📋', color: 'var(--accent-rose)', tag: 'Guidelines' },
+          { name: 'BNF (British National Formulary)', desc: 'UK prescribing reference', icon: '💊', color: 'var(--accent-violet)', tag: 'Pharmacology' },
+          { name: 'Zero to Finals', desc: 'Free medical education website with UK focus', icon: '🌐', color: '#22d3ee', tag: 'Free' },
+          { name: 'Geeky Medics', desc: 'OSCE guides and clinical examination videos', icon: '🎥', color: '#fb923c', tag: 'OSCE' },
+          { name: 'MRCNotes', desc: 'Concise revision notes for PLAB 1', icon: '📝', color: '#94a3b8', tag: 'PLAB 1' }
+        ]
+      },
+
+      'amc': {
+        title: 'AMC — Australia',
+        subtitle: 'Australian Medical Council examination for international medical graduates seeking registration in Australia',
+        info: [
+          { label: 'MCQ Format', value: '150 Questions', note: '3.5 hours, computer-based' },
+          { label: 'Clinical Exam', value: '16 OSCE Stations', note: '4 hours, clinical' },
+          { label: 'Pass Rate (MCQ)', value: '~60–65%', note: 'Varies by sitting' },
+          { label: 'Pass Rate (Clinical)', value: '~55–60%', note: 'More challenging' },
+          { label: 'Attempts', value: '3 per component', note: 'Then must re-apply' }
+        ],
+        overview: `
+          <div class="info-grid">
+            <div class="info-card"><div class="info-card-label">Conducting Body</div><div class="info-card-value">Australian Medical Council (AMC)</div></div>
+            <div class="info-card"><div class="info-card-label">Eligibility</div><div class="info-card-value">Primary medical degree from AMC-listed school</div><div class="info-card-note">+ English proficiency (IELTS/OET)</div></div>
+            <div class="info-card"><div class="info-card-label">MCQ Location</div><div class="info-card-value">Pearson VUE centres worldwide</div></div>
+            <div class="info-card"><div class="info-card-label">Clinical Location</div><div class="info-card-value">AMC Examination Centre, Melbourne</div></div>
+          </div>
+          <table class="format-table">
+            <tr><th>AMC MCQ Subject Area</th><th>Approximate Weightage</th></tr>
+            <tr><td>Medicine (Adult Health)</td><td>30%</td></tr>
+            <tr><td>Surgery</td><td>20%</td></tr>
+            <tr><td>Obstetrics & Gynecology</td><td>12%</td></tr>
+            <tr><td>Pediatrics</td><td>12%</td></tr>
+            <tr><td>Psychiatry</td><td>10%</td></tr>
+            <tr><td>General Practice / Primary Care</td><td>10%</td></tr>
+            <tr><td>Population Health & Ethics</td><td>6%</td></tr>
+          </table>
+          <table class="format-table" style="margin-top: 24px;">
+            <tr><th>Clinical Exam Structure</th><th>Details</th></tr>
+            <tr><td>Structured Clinical Exam (SCE)</td><td>16 stations × 15 minutes each</td></tr>
+            <tr><td>History Taking</td><td>5–6 stations</td></tr>
+            <tr><td>Physical Examination</td><td>3–4 stations</td></tr>
+            <tr><td>Communication / Counseling</td><td>3–4 stations</td></tr>
+            <tr><td>Practical Skills / Procedures</td><td>2–3 stations</td></tr>
+          </table>
+        `,
+        subjects: [
+          { id: 'amc-medicine', name: 'Adult Medicine', icon: '🩺', color: 'var(--accent)', weight: '30%', topics: {
+            'Cardiology': ['ACS & Acute Coronary Syndrome', 'Heart Failure', 'Valvular Heart Disease', 'Infective Endocarditis', 'Pericarditis', 'Atrial Fibrillation', 'Hypertensive Emergency'],
+            'Respiratory': ['Asthma Management (Australian Guidelines)', 'COPD', 'Community-Acquired Pneumonia', 'Pulmonary Embolism', 'Lung Cancer', 'Pleural Disease', 'TB Management in Australia'],
+            'Gastroenterology': ['Upper & Lower GI Bleeding', 'IBD', 'Liver Cirrhosis & Complications', 'Acute Hepatitis', 'Chronic Hepatitis B & C', 'Pancreatitis', 'Colorectal Cancer'],
+            'Nephrology': ['AKI Assessment & Management', 'CKD Staging & Management', 'Electrolyte Emergencies (Na+, K+, Ca2+)', 'Glomerulonephritis', 'Dialysis Indications'],
+            'Endocrinology': ['Diabetes (Type 1 & 2) — Australian Guidelines', 'DKA & HHS', 'Thyroid Emergencies', 'Adrenal Crisis', 'Pituitary Disorders', 'Osteoporosis'],
+            'Neurology': ['Acute Stroke (Ischaemic & Haemorrhagic)', 'Epilepsy', 'Multiple Sclerosis', 'Parkinson Disease', 'Guillain-Barré', 'Meningitis & Encephalitis'],
+            'Infectious Diseases': ['Sepsis Management', 'HIV/AIDS', 'Infective Endocarditis', 'Tropical Infections (relevant to Australia)', 'Antimicrobial Stewardship', 'Travel-Related Infections'],
+            'Rheumatology': ['Rheumatoid Arthritis', 'SLE', 'Gout & Pseudogout', 'Polymyalgia Rheumatica', 'Vasculitis', 'Osteoarthritis'],
+            'Hematology': ['Anaemia Classification & Investigation', 'Coagulation Disorders', 'Venous Thromboembolism', 'Blood Product Transfusion', 'Malignant Hematology Basics'],
+            'Geriatric Medicine': ['Falls Assessment', 'Delirium', 'Dementia', 'Polypharmacy', 'Frailty', 'Advance Care Planning']
+          }},
+          { id: 'amc-surgery', name: 'Surgery & Emergency', icon: '🔪', color: 'var(--accent-warm)', weight: '20%', topics: {
+            'Acute Surgical Presentations': ['Acute Abdomen Assessment', 'Appendicitis', 'Cholecystitis & Cholangitis', 'Small & Large Bowel Obstruction', 'Perforated Viscus', 'Mesenteric Ischaemia'],
+            'Trauma': ['Primary Survey', 'ATLS Principles', 'Head Injury', 'Chest Trauma', 'Abdominal Trauma', 'Pelvic Fractures', 'Burns Management'],
+            'Emergency Medicine': ['Cardiac Arrest (ALS)', 'Anaphylaxis', 'Acute Stroke', 'Status Epilepticus', 'Acute Asthma / COPD Exacerbation', 'Self-Poisoning', 'Acute Psychosis'],
+            'General Surgery': ['Hernia Types & Management', 'Breast Disease', 'Thyroid Nodules', 'Skin Cancers (Australian Context)', 'Varicose Veins', 'Lymphoedema'],
+            'Urology': ['Renal Colic', 'Urinary Retention', 'Testicular Torsion', 'Haematuria Assessment', 'BPH', 'Prostate Cancer'],
+            'Orthopedics': ['Common Fractures', 'Septic Arthritis', 'Compartment Syndrome', 'Back Pain Red Flags', 'Hip Fractures in Elderly'],
+            'Peri-operative Care': ['Pre-operative Assessment', 'Risk Stratification', 'Post-operative Complications', 'VTE Prophylaxis', 'Enhanced Recovery'],
+            'Oncology': ['Cancer Staging Basics', 'Screening Programs (Australia)', 'Palliative Care Principles', 'Oncological Emergencies']
+          }},
+          { id: 'amc-obg', name: 'OB/GYN', icon: '👶', color: 'var(--accent-rose)', weight: '12%', topics: {
+            'Obstetrics': ['Antenatal Care (Australian Model)', 'Normal Labour & Delivery', 'Pre-eclampsia & Eclampsia', 'Antepartum Haemorrhage', 'Postpartum Haemorrhage', 'Ectopic Pregnancy', 'Gestational Diabetes', 'Multiple Pregnancy', 'Rhesus Disease', 'IUGR', 'Preterm Labour', 'Postnatal Depression'],
+            'Gynecology': ['Abnormal Uterine Bleeding', 'Pelvic Pain', 'Endometriosis', 'PCOS', 'Fibroids', 'Ovarian Cysts', 'Cervical Screening (Australian Program)', 'Ovarian Cancer', 'Endometrial Cancer', 'Cervical Cancer', 'Pelvic Organ Prolapse', 'Urinary Incontinence', 'Infertility', 'Contraception', 'Menopause Management', 'Early Pregnancy Loss', 'Termination of Pregnancy (Australian Law)'],
+            'Sexual Health': ['STI Screening & Management', 'HIV in Pregnancy', 'HPV Vaccination', 'Cervical Cancer Prevention']
+          }},
+          { id: 'amc-peds', name: 'Pediatrics', icon: '🧸', color: '#22d3ee', weight: '12%', topics: {
+            'Neonatology': ['Neonatal Resuscitation', 'Neonatal Jaundice', 'Neonatal Sepsis', 'Respiratory Distress Syndrome', 'Prematurity', 'Birth Injuries', 'Neonatal Abstinence Syndrome'],
+            'Growth & Development': ['Growth Assessment', 'Developmental Milestones', 'Developmental Delay', 'Failure to Thrive', 'Autism Spectrum Disorder'],
+            'Infections': ['Vaccinations (Australian Schedule)', 'Meningitis', 'Sepsis', 'Gastroenteritis', 'RSV & Bronchiolitis', 'Croup', 'Kawasaki Disease', 'Measles, Mumps, Rubella'],
+            'Respiratory': ['Asthma in Children', 'Bronchiolitis', 'Pneumonia', 'Foreign Body Aspiration', 'Cystic Fibrosis'],
+            'Gastroenterology': ['Acute Gastroenteritis', 'Intussusception', 'Hirschsprung Disease', 'Coeliac Disease', 'Constipation'],
+            'Cardiology': ['Congenital Heart Disease', 'Acyanotic & Cyanotic CHD', 'Innocent Murmurs', 'Rheumatic Heart Disease'],
+            'Nephrology': ['Nephrotic Syndrome', 'UTI in Children', 'VUR', 'Bedwetting'],
+            'Hematology & Oncology': ['Childhood Anaemias', 'Leukaemia', 'Neuroblastoma', 'Wilms Tumour'],
+            'Child Protection': ['Mandatory Reporting (Australian Law)', 'Signs of Abuse', 'Failure to Thrive', 'Shaken Baby Syndrome'],
+            'Adolescent Medicine': ['Eating Disorders', 'Self-Harm', 'Substance Use', 'Sexual Health', 'Mental Health']
+          }},
+          { id: 'amc-psych', name: 'Psychiatry', icon: '🧠', color: 'var(--accent-violet)', weight: '10%', topics: {
+            'Mood Disorders': ['Major Depressive Disorder', 'Bipolar Disorder', 'Suicide Risk Assessment', 'Management Algorithms', 'Antidepressant Choice'],
+            'Anxiety Disorders': ['Generalized Anxiety', 'Panic Disorder', 'OCD', 'PTSD', 'Social Anxiety'],
+            'Psychotic Disorders': ['Schizophrenia', 'Acute Psychosis', 'First Episode Psychosis', 'Antipsychotic Management'],
+            'Substance Use Disorders': ['Alcohol Dependence & Withdrawal', 'Opioid Dependence', 'Methamphetamine Use', 'Cannabis Use', 'Management Strategies'],
+            'Personality Disorders': ['Borderline PD', 'Assessment & Management', 'DBT Principles'],
+            'Eating Disorders': ['Anorexia Nervosa', 'Bulimia Nervosa', 'Medical Complications', 'Australian Treatment Guidelines'],
+            'Child & Adolescent Psychiatry': ['ADHD', 'ASD', 'Conduct Disorder', 'Mood Disorders in Youth'],
+            'Mental Health Law (Australia)': ['Mental Health Acts (State-based)', 'Involuntary Treatment', 'Community Treatment Orders', 'Capacity Assessment'],
+            'Organic Psychiatry': ['Delirium', 'Dementia', 'Cognitive Assessment', 'Neuropsychiatric Symptoms']
+          }},
+          { id: 'amc-gp', name: 'General Practice & Public Health', icon: '🏠', color: '#fb923c', weight: '16%', topics: {
+            'Primary Care': ['Chronic Disease Management Plans', 'Health Assessments', 'Care Plans', 'Team Care Arrangements', 'Medicare System'],
+            'Preventive Health': ['Cancer Screening (Bowel, Breast, Cervical)', 'Cardiovascular Risk Assessment', 'Immunization (Australian Schedule)', 'Health Promotion', 'Smoking Cessation'],
+            'Population Health': ['Epidemiology', 'Biostatistics', 'Social Determinants of Health', 'Aboriginal & Torres Strait Islander Health', 'Rural & Remote Health'],
+            'Medical Ethics': ['Informed Consent', 'Confidentiality', 'Duty of Care', 'Medical Negligence', 'End-of-Life Decisions', 'Euthanasia (Voluntary Assisted Dying)'],
+            'Australian Health System': ['Medicare', 'PBS (Pharmaceutical Benefits Scheme)', 'Health Insurance', 'Medical Registration (AHPRA)', 'Continuing Professional Development'],
+            'Communication Skills': ['Breaking Bad News', 'Shared Decision Making', 'Health Literacy', 'Cultural Competency', 'Working with Interpreters'],
+            'Palliative Care': ['Symptom Management', 'End-of-Life Planning', 'Pain Management', 'Communication with Families', 'Advance Care Directives'],
+            'Occupational Health': ['Fitness for Work', 'WorkCover', 'Return to Work', 'Health Screening in Workers']
+          }}
+        ],
+        resources: [
+          { name: 'AMC MCQ Handbook', desc: 'Official AMC preparation handbook', icon: '📖', color: 'var(--accent)', tag: 'Official' },
+          { name: 'AMC Clinical Handbook', desc: 'Official guide for OSCE preparation', icon: '📖', color: 'var(--accent-warm)', tag: 'Clinical' },
+          { name: 'Talley & O\'Connor Clinical Examination', desc: 'Australian clinical examination textbook', icon: '📖', color: 'var(--accent-emerald)', tag: 'OSCE' },
+          { name: 'Murtagh\'s General Practice', desc: 'Australian GP textbook — essential for AMC', icon: '📖', color: 'var(--accent-rose)', tag: 'GP' },
+          { name: 'Therapeutic Guidelines (eTG)', desc: 'Australian prescribing guidelines', icon: '💊', color: 'var(--accent-violet)', tag: 'Pharmacology' },
+          { name: 'AMC MCQ Trial Exams', desc: 'Official practice MCQ exams', icon: '📝', color: '#22d3ee', tag: 'Practice' },
+          { name: 'AMC Clinical Courses', desc: 'Various OSCE preparation courses in Australia', icon: '🎓', color: '#fb923c', tag: 'Clinical' },
+          { name: 'HealthPathways (Australia)', desc: 'Clinical management pathways used in Australia', icon: '🌐', color: '#94a3b8', tag: 'Guidelines' }
+        ]
+      }
+    };
+
+    // ─── STATE ─────────────────────────────────────────────────────────────
+    let currentExam = 'cee-pg';
+    let completedTopics = {};
+
+    // Load saved progress
+    try {
+      const saved = localStorage.getItem('medpath-progress');
+      if (saved) completedTopics = JSON.parse(saved);
+    } catch(e) {}
+
+    // ─── RENDERING ──────────────────────────────────────────────────────────
+    function switchExam(examId) {
+      currentExam = examId;
+
+      // Update active button
+      document.querySelectorAll('.exam-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.exam === examId);
+      });
+
+      // Update header
+      const exam = examsData[examId];
+      document.getElementById('content-title').textContent = exam.title;
+      document.getElementById('content-subtitle').textContent = exam.subtitle;
+
+      // Render content
+      renderInfoCards();
+      renderSubjects();
+      renderResources();
+      renderOverview();
+      updateProgress();
+
+      // Close mobile sidebar
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.toLowerCase().replace(/\s/g, '').includes(tabName.slice(0,4)));
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.toLowerCase().includes(tabName.slice(0,4))) btn.classList.add('active');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    function renderInfoCards() {
+      const exam = examsData[currentExam];
+      const grid = document.getElementById('info-grid');
+      grid.innerHTML = exam.info.map(i => `
+        <div class="info-card">
+          <div class="info-card-label">${i.label}</div>
+          <div class="info-card-value">${i.value}</div>
+          ${i.note ? `<div class="info-card-note">${i.note}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderSubjects() {
+      const exam = examsData[currentExam];
+      const grid = document.getElementById('subjects-grid');
+      grid.innerHTML = exam.subjects.map((s, si) => {
+        const { completed, total } = countProgress(s);
+        const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        return `
+          <div class="subject-card" data-id="${s.id}">
+            <div class="subject-header" onclick="toggleSubject('${s.id}')">
+              <div class="subject-icon" style="background: ${s.color}15; color: ${s.color};">${s.icon}</div>
+              <div class="subject-info">
+                <div class="subject-name">${s.name}</div>
+                <div class="subject-meta">
+                  <span class="subject-meta-item">📋 ${total} topics</span>
+                  <span class="subject-meta-item">⚖️ ${s.weight}</span>
+                </div>
+              </div>
+              <div class="subject-progress-wrap">
+                <div class="subject-progress-bar">
+                  <div class="subject-progress-fill" style="width: ${pct}%; background: ${s.color};"></div>
+                </div>
+                <span class="subject-progress-pct">${pct}%</span>
+              </div>
+              <span class="subject-toggle">▼</span>
+            </div>
+            <div class="subject-body">
+              <div class="subject-topics">
+                ${Object.entries(s.topics).map(([cat, topics]) => `
+                  <div class="topic-category">
+                    <div class="topic-category-title">${cat}</div>
+                    <div class="topic-list">
+                      ${topics.map(t => {
+                        const tid = s.id + '::' + t;
+                        const done = completedTopics[tid];
+                        return `
+                          <span class="topic-tag ${done ? 'completed' : ''}" onclick="toggleTopic('${s.id}', '${t.replace(/'/g, "\\'")}')">
+                            <span class="topic-check">${done ? '✓' : ''}</span>
+                            ${t}
+                          </span>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderResources() {
+      const exam = examsData[currentExam];
+      const list = document.getElementById('resources-list');
+      list.innerHTML = exam.resources.map(r => `
+        <div class="resource-item">
+          <div class="resource-icon" style="background: ${r.color}15; color: ${r.color};">${r.icon}</div>
+          <div class="resource-info">
+            <div class="resource-name">${r.name}</div>
+            <div class="resource-desc">${r.desc}</div>
+          </div>
+          <span class="resource-tag" style="background: ${r.color}15; color: ${r.color};">${r.tag}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderOverview() {
+      const exam = examsData[currentExam];
+      document.getElementById('overview-content').innerHTML = exam.overview;
+    }
+
+    // ─── INTERACTIONS ───────────────────────────────────────────────────────
+    function toggleSubject(id) {
+      const card = document.querySelector(`[data-id="${id}"]`);
+      card.classList.toggle('open');
+    }
+
+    function toggleTopic(subjectId, topic) {
+      const tid = subjectId + '::' + topic;
+      if (completedTopics[tid]) {
+        delete completedTopics[tid];
+      } else {
+        completedTopics[tid] = true;
+      }
+      saveProgress();
+      renderSubjects();
+      updateProgress();
+    }
+
+    function countProgress(subject) {
+      let completed = 0, total = 0;
+      Object.values(subject.topics).forEach(arr => {
+        arr.forEach(t => {
+          total++;
+          if (completedTopics[subject.id + '::' + t]) completed++;
+        });
+      });
+      return { completed, total };
+    }
+
+    function updateProgress() {
+      const exam = examsData[currentExam];
+      let totalCompleted = 0, totalTopics = 0;
+      exam.subjects.forEach(s => {
+        const { completed, total } = countProgress(s);
+        totalCompleted += completed;
+        totalTopics += total;
+      });
+      const pct = totalTopics === 0 ? 0 : Math.round((totalCompleted / totalTopics) * 100);
+      document.getElementById('overall-pct').textContent = pct + '%';
+      document.getElementById('overall-fill').style.width = pct + '%';
+      document.getElementById('stat-completed').textContent = totalCompleted;
+      document.getElementById('stat-remaining').textContent = totalTopics - totalCompleted;
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('medpath-progress', JSON.stringify(completedTopics));
+      } catch(e) {}
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    // ─── INIT ───────────────────────────────────────────────────────────────
+    switchExam('cee-pg');
+  </script>
+</body>
+</html>
